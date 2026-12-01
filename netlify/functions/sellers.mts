@@ -3,14 +3,29 @@ import { db } from "../../db/index.js";
 import { sellers } from "../../db/schema.js";
 import { eq } from "drizzle-orm";
 
+const REGISTRATION_PIN = "9542";
+
 export default async (req: Request, context: Context) => {
   const url = new URL(req.url);
   const pathname = url.pathname;
 
+  // POST /api/seller/verify-pin
+  if (req.method === "POST" && pathname.endsWith("/verify-pin")) {
+    const body = await req.json().catch(() => ({}));
+    if (String(body?.pin ?? "").trim() !== REGISTRATION_PIN) {
+      return Response.json({ message: "Invalid registration PIN" }, { status: 403 });
+    }
+    return Response.json({ ok: true }, { status: 200 });
+  }
+
   // POST /api/seller/register
   if (req.method === "POST" && pathname.endsWith("/register")) {
     const body = await req.json();
-    const { name, phone, password, village, latitude, longitude } = body;
+    const { name, phone, password, village, latitude, longitude, pin } = body;
+
+    if (String(pin ?? "").trim() !== REGISTRATION_PIN) {
+      return Response.json({ message: "Invalid registration PIN" }, { status: 403 });
+    }
 
     const existing = await db.select().from(sellers).where(eq(sellers.phone, phone));
     if (existing.length > 0) {
@@ -161,5 +176,5 @@ export default async (req: Request, context: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/seller/all", "/api/seller/register", "/api/seller/login", "/api/seller/:id/rate", "/api/seller/profile/:id"],
+  path: ["/api/seller/all", "/api/seller/register", "/api/seller/verify-pin", "/api/seller/login", "/api/seller/:id/rate", "/api/seller/profile/:id"],
 };

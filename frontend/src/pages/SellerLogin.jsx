@@ -14,12 +14,33 @@ export default function SellerLogin() {
     password: '',
     village: ''
   });
+  const [pin, setPin] = useState('');
+  const [pinVerified, setPinVerified] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handlePinSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await axios.post('/api/seller/verify-pin', { pin });
+      setPinVerified(true);
+    } catch (err) {
+      setError(apiError(err, 'Invalid registration PIN'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleMode = () => {
+    setError('');
+    setIsLogin(!isLogin);
   };
 
   const handleSubmit = async (e) => {
@@ -36,7 +57,7 @@ export default function SellerLogin() {
         setSeller(res.data);
         navigate('/dashboard');
       } else {
-        const res = await axios.post('/api/seller/register', formData);
+        const res = await axios.post('/api/seller/register', { ...formData, pin });
         setSeller(res.data);
         navigate('/dashboard');
       }
@@ -68,6 +89,18 @@ export default function SellerLogin() {
       
       {error && <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">{error}</div>}
 
+      {!isLogin && !pinVerified ? (
+      <form onSubmit={handlePinSubmit} className="space-y-4">
+        <p className="text-sm text-gray-600 text-center">Enter the registration PIN to continue.</p>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Registration PIN</label>
+          <input type="password" inputMode="numeric" autoComplete="off" name="pin" required value={pin} onChange={(e) => setPin(e.target.value)} className="w-full border border-gray-300 rounded-lg p-2 tracking-widest text-center focus:ring-2 focus:ring-primary focus:outline-none" />
+        </div>
+        <button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+          {loading ? 'Checking...' : 'Verify PIN'}
+        </button>
+      </form>
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isLogin && (
           <>
@@ -96,9 +129,10 @@ export default function SellerLogin() {
           {loading ? 'Processing...' : (isLogin ? 'Login' : 'Register')}
         </button>
       </form>
+      )}
 
       <div className="mt-4 text-center">
-        <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-sm text-primary hover:underline">
+        <button type="button" onClick={toggleMode} className="text-sm text-primary hover:underline">
           {isLogin ? "Don't have an account? Register" : "Already have an account? Login"}
         </button>
       </div>
