@@ -15,3 +15,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: #f3f4f6; /* gray-100 */
 }
+
+/* ---------- Toddy palm decorative background ---------- */
+.toddy-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e0f2fe 0%, #fef3c7 55%, #fde68a 100%);
+}
+.toddy-sun {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 160px;
+  height: 160px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(251, 191, 36, 0) 70%);
+}
+.toddy-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  background:
+    radial-gradient(60% 120% at 30% 100%, rgba(120, 83, 41, 0.18) 0%, transparent 70%),
+    radial-gradient(50% 100% at 75% 100%, rgba(120, 83, 41, 0.14) 0%, transparent 70%);
+}
+.toddy-palm {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  transform-origin: 50% 100%;
+}
+@keyframes toddy-sway {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1.2deg); }
+}
+.toddy-sway { animation: toddy-sway 7s ease-in-out infinite; }
+.toddy-sway-slow { animation: toddy-sway 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .toddy-sway, .toddy-sway-slow { animation: none; }
+}

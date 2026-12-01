@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Phone, MessageCircle, Calendar, Star, MapPin, Search } from 'lucide-react';
+import ToddyTrees from '../components/ToddyTrees';
+import toddyPalms from '../assets/toddy-palms.png';
+import toddyPot from '../assets/toddy-pot.png';
 
 // Haversine formula to calculate distance in km
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
@@ -159,10 +162,46 @@ export default function HomePage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h2 className="text-3xl font-extrabold mb-8 text-gray-800 text-center tracking-tight">Fresh Toddy Near You</h2>
+      <ToddyTrees variant="home" />
+
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl shadow-xl mb-10 bg-emerald-950">
+        <img
+          src={toddyPalms}
+          alt="Toddy tapper climbing a tall palmyra palm at sunrise"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/60 to-transparent" />
+        <div className="relative grid md:grid-cols-[1fr_auto] gap-6 items-center p-6 sm:p-10 min-h-[340px]">
+          <div className="text-white max-w-lg">
+            <span className="inline-block rounded-full bg-amber-400/90 text-amber-950 text-xs font-bold uppercase tracking-wider px-3 py-1 mb-4">
+              Straight from the palm
+            </span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight drop-shadow">
+              Fresh Toddy Near You
+            </h2>
+            <p className="mt-4 text-emerald-50/90 text-base sm:text-lg">
+              Tapped every morning and evening by local Goud families. Find a seller in your village and book your pot in seconds.
+            </p>
+            <a
+              href="#sellers"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-semibold px-6 py-3 shadow-lg transition"
+            >
+              <MapPin className="h-5 w-5" /> Browse sellers
+            </a>
+          </div>
+          <div className="hidden md:block">
+            <img
+              src={toddyPot}
+              alt="Clay pot collecting fresh toddy from a palm"
+              className="h-60 w-48 object-cover rounded-2xl border-4 border-white/80 shadow-2xl rotate-3"
+            />
+          </div>
+        </div>
+      </section>
       
       {/* Search and Filters */}
-      <div className="flex flex-col md:flex-row gap-4 mb-8">
+      <div id="sellers" className="flex flex-col md:flex-row gap-4 mb-8 scroll-mt-24">
         <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Search className="h-5 w-5 text-gray-400" />
