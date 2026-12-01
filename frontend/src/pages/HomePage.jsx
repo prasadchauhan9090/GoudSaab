@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Phone, MessageCircle, Calendar, Star, MapPin, Search } from 'lucide-react';
 import ToddyTrees from '../components/ToddyTrees';
+import BookingReceipt from '../components/BookingReceipt';
 import toddyPalms from '../assets/toddy-palms.png';
 import toddyPot from '../assets/toddy-pot.png';
 
@@ -39,6 +40,7 @@ export default function HomePage() {
   });
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingErrors, setBookingErrors] = useState(null);
+  const [receipt, setReceipt] = useState(null);
 
   // Rating Modal State
   const [showRatingModal, setShowRatingModal] = useState(false);
@@ -86,16 +88,25 @@ export default function HomePage() {
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('/api/bookings/create', {
+      const res = await axios.post('/api/bookings/create', {
         sellerId: selectedSeller.id,
         ...bookingForm
       });
-      setBookingSuccess(true);
-      setTimeout(() => {
-        setShowModal(false);
-        setBookingSuccess(false);
-        setBookingForm({ customerName: '', customerPhone: '', quantity: 1, pickupTime: 'Morning' });
-      }, 2000);
+      const saved = res.data?.booking || {};
+      setReceipt({
+        booking: {
+          ...saved,
+          customerName: saved.customerName ?? bookingForm.customerName,
+          customerPhone: saved.customerPhone ?? bookingForm.customerPhone,
+          quantity: saved.quantity ?? bookingForm.quantity,
+          pickupTime: saved.pickupTime ?? bookingForm.pickupTime,
+          createdAt: saved.createdAt ?? new Date().toISOString(),
+        },
+        seller: { name: selectedSeller.name, village: selectedSeller.village },
+      });
+      setShowModal(false);
+      setBookingSuccess(false);
+      setBookingForm({ customerName: '', customerPhone: '', quantity: 1, pickupTime: 'Morning' });
     } catch (err) {
       console.error("Failed to create booking", err);
       if (err.response && err.response.data) {
@@ -355,6 +366,10 @@ export default function HomePage() {
             )}
           </div>
         </div>
+      )}
+
+      {receipt && (
+        <BookingReceipt booking={receipt.booking} seller={receipt.seller} onClose={() => setReceipt(null)} />
       )}
 
       {/* Rating Modal */}

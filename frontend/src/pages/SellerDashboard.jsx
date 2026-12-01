@@ -3,9 +3,10 @@ import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Pencil, MapPin, Phone, Star, CalendarDays, LogOut, Droplets, Sun, Moon,
-  ClipboardList, IndianRupee, CircleCheck, X, LogIn, UserPlus, House, Lock, ShieldCheck,
+  ClipboardList, IndianRupee, CircleCheck, X, LogIn, UserPlus, House, Lock, ShieldCheck, Printer,
 } from 'lucide-react';
 import { useSeller, setSeller, clearSeller, initials, apiError } from '../lib/auth';
+import BookingReceipt, { formatBookingId } from '../components/BookingReceipt';
 
 const PRICE_PER_LITER = 100;
 
@@ -200,6 +201,7 @@ export default function SellerDashboard() {
   const [editing, setEditing] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [filter, setFilter] = useState('all');
+  const [receiptBooking, setReceiptBooking] = useState(null);
 
   const sellerId = seller?.id;
 
@@ -419,11 +421,20 @@ export default function SellerDashboard() {
                           {String(b.pickupTime).toLowerCase().includes('even') ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />} {b.pickupTime}
                         </span>
                         {b.createdAt && <span>{formatDate(b.createdAt, { day: 'numeric', month: 'short' })}</span>}
+                        <span className="text-xs text-gray-400">{formatBookingId(b)}</span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-bold text-gray-900">{b.quantity} L</p>
                       <p className="text-sm font-semibold text-emerald-700">₹{(b.quantity * PRICE_PER_LITER).toLocaleString('en-IN')}</p>
+                      <button
+                        type="button"
+                        onClick={() => setReceiptBooking(b)}
+                        className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-600 hover:border-primary hover:text-primary-dark transition"
+                        title="Print bill"
+                      >
+                        <Printer className="h-3.5 w-3.5" /> Bill
+                      </button>
                     </div>
                   </li>
                 );
@@ -432,6 +443,10 @@ export default function SellerDashboard() {
           )}
         </section>
       </div>
+
+      {receiptBooking && (
+        <BookingReceipt booking={receiptBooking} seller={p} onClose={() => setReceiptBooking(null)} />
+      )}
     </div>
   );
 }
