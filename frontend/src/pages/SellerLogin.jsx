@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { setSeller, getSeller, apiError } from '../lib/auth';
 
 export default function SellerLogin() {
-  const [isLogin, setIsLogin] = useState(true);
+  const location = useLocation();
+  const [isLogin, setIsLogin] = useState(!location.state?.register);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -29,26 +31,21 @@ export default function SellerLogin() {
           phone: formData.phone,
           password: formData.password
         });
-        localStorage.setItem('seller', JSON.stringify(res.data));
+        setSeller(res.data);
         navigate('/dashboard');
       } else {
         const res = await axios.post('/api/seller/register', formData);
-        localStorage.setItem('seller', JSON.stringify(res.data));
+        setSeller(res.data);
         navigate('/dashboard');
       }
     } catch (err) {
-      if (err.response && err.response.data && typeof err.response.data === 'object' && !err.response.data.message) {
-         const errorMsgs = Object.values(err.response.data).join(', ');
-         setError(`Validation error: ${errorMsgs}`);
-      } else if (err.response && err.response.data && err.response.data.message) {
-         setError(err.response.data.message);
-      } else {
-         setError('An error occurred');
-      }
+      setError(apiError(err, 'An error occurred'));
     } finally {
       setLoading(false);
     }
   };
+
+  if (getSeller()) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 mt-10">
