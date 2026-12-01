@@ -106,6 +106,57 @@ export default async (req: Request, context: Context) => {
     return Response.json(seller, { status: 200 });
   }
 
+  // PUT /api/seller/profile/:id  (requires current password)
+  if (req.method === "PUT" && pathname.match(/\/api\/seller\/profile\/\d+$/)) {
+    const id = parseInt(context.params.id);
+    const body = await req.json().catch(() => ({}));
+    const { name, phone, village, currentPassword, newPassword } = body ?? {};
+
+    const [seller] = await db.select().from(sellers).where(eq(sellers.id, id));
+    if (!seller) {
+      return Response.json({ message: "Seller not found" }, { status: 404 });
+    }
+    if (!currentPassword || seller.password !== currentPassword) {
+      return Response.json({ message: "Current password is incorrect" }, { status: 401 });
+    }
+
+    const updates: Record<string, string> = {};
+    if (typeof name === "string") {
+      if (!name.trim()) return Response.json({ message: "Name cannot be empty" }, { status: 400 });
+      updates.name = name.trim();
+    }
+    if (typeof village === "string") {
+      if (!village.trim()) return Response.json({ message: "Village cannot be empty" }, { status: 400 });
+      updates.village = village.trim();
+    }
+    if (typeof phone === "string" && phone.trim() !== seller.phone) {
+      const cleanPhone = phone.trim();
+      if (!/^\+?[0-9]{10,13}$/.test(cleanPhone)) {
+        return Response.json({ message: "Enter a valid phone number" }, { status: 400 });
+      }
+      const existing = await db.select({ id: sellers.id }).from(sellers).where(eq(sellers.phone, cleanPhone));
+      if (existing.length > 0) {
+        return Response.json({ message: "Phone number already registered" }, { status: 400 });
+      }
+      updates.phone = cleanPhone;
+    }
+    if (typeof newPassword === "string" && newPassword.length > 0) {
+      if (newPassword.length < 4) {
+        return Response.json({ message: "New password must be at least 4 characters" }, { status: 400 });
+      }
+      updates.password = newPassword;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      const { password: _, ...safe } = seller;
+      return Response.json(safe, { status: 200 });
+    }
+
+    const [updated] = await db.update(sellers).set(updates).where(eq(sellers.id, id)).returning();
+    const { password: _, ...safeSellerData } = updated;
+    return Response.json(safeSellerData, { status: 200 });
+  }
+
   return new Response("Not found", { status: 404 });
 };
 
