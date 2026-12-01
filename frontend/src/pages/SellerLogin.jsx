@@ -2,6 +2,8 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { setSeller, getSeller, apiError } from '../lib/auth';
+import ToddyTrees from '../components/ToddyTrees';
+import toddyPalms from '../assets/toddy-palms.png';
 
 export default function SellerLogin() {
   const location = useLocation();
@@ -48,7 +50,18 @@ export default function SellerLogin() {
   if (getSeller()) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 mt-10">
+    <>
+    <ToddyTrees variant="login" />
+    <div className="max-w-3xl mx-auto mt-6 sm:mt-10 grid md:grid-cols-2 bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden">
+      <div className="relative hidden md:block">
+        <img src={toddyPalms} alt="Toddy palms with a tapper at work" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/85 via-emerald-900/30 to-transparent" />
+        <div className="absolute bottom-0 p-6 text-white">
+          <p className="text-xl font-bold">Sell your fresh toddy</p>
+          <p className="text-sm text-emerald-50/90 mt-1">Reach customers in nearby villages and manage bookings in one place.</p>
+        </div>
+      </div>
+    <div className="p-6 sm:p-8">
       <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
         {isLogin ? 'Seller Login' : 'Register as Seller'}
       </h2>
@@ -90,5 +103,7 @@ export default function SellerLogin() {
         </button>
       </div>
     </div>
+    </div>
+    </>
   );
 }
